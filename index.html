@@ -22,6 +22,7 @@
         --line: #dce4f0;
         --paper: #ffffff;
         --wash: #f4f7fb;
+        --icon-md: 1rem;
         color-scheme: light;
         font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
           "Segoe UI", sans-serif;
@@ -245,17 +246,31 @@
       }
 
       .repo-link {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
         margin-left: 0.45rem;
+        color: var(--accent);
         font-size: 0.9em;
         line-height: 1;
         text-decoration: none;
         transition: transform 0.15s ease;
       }
 
+      .repo-link svg {
+        display: block;
+        width: var(--icon-md);
+        height: var(--icon-md);
+      }
+
       .repo-link:hover,
       .repo-link:focus-visible {
         transform: translateY(-2px);
+      }
+
+      .repo-link:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 4px;
       }
 
       .role {
@@ -470,9 +485,54 @@
         text-align: center;
       }
 
+      /*
+        Interactive cursor ring.
+        The native cursor is never hidden: this ring only trails the pointer as an accent halo,
+        so text selection, keyboard focus and drag behaviour stay untouched.
+        It is displayed only when the document carries .has-cursor-ring, which the script sets
+        for hovering fine pointers; touch devices and prefers-reduced-motion keep the plain cursor.
+      */
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 999;
+        width: 1.4rem;
+        height: 1.4rem;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        will-change: transform, opacity;
+        transition:
+          width 0.18s ease,
+          height 0.18s ease,
+          opacity 0.18s ease,
+          background-color 0.18s ease;
+      }
+
+      html.has-cursor-ring .cursor-ring.is-visible {
+        opacity: 0.45;
+      }
+
+      html.has-cursor-ring .cursor-ring.is-active {
+        width: 2.35rem;
+        height: 2.35rem;
+        opacity: 0.9;
+        background: rgb(29 95 209 / 8%);
+      }
+
+      :root[data-theme="dark"] .cursor-ring.is-active {
+        background: rgb(110 168 255 / 12%);
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .fold-body {
           animation: none;
+        }
+
+        .cursor-ring {
+          display: none;
         }
       }
 
@@ -518,6 +578,7 @@
     </style>
   </head>
   <body>
+    <div class="cursor-ring" aria-hidden="true"></div>
     <button
       class="theme-toggle"
       id="themeToggle"
@@ -626,7 +687,7 @@
             <article class="entry">
               <h3>
                 WT_Rangefinder
-                <a class="repo-link" href="https://github.com/unioncyclist/WT_Rangefinder" target="_blank" rel="noopener" aria-label="WT_Rangefinder repository on GitHub" title="Open the WT_Rangefinder repository on GitHub">🔗</a>
+                <a class="repo-link" href="https://github.com/unioncyclist/WT_Rangefinder" target="_blank" rel="noopener" aria-label="WT_Rangefinder repository on GitHub" title="Open the WT_Rangefinder repository on GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg></a>
               </h3>
               <p>
                 Developed a lightweight Python tool based on OpenCV and NumPy to detect in-game
@@ -721,6 +782,94 @@
         root.setAttribute("data-theme", isDark ? "light" : "dark");
         localStorage.setItem("theme", isDark ? "light" : "dark");
       });
+    </script>
+
+    <script>
+      /*
+        Cursor ring, opt-in at runtime.
+        Gate: hovering fine pointer and no reduced-motion preference. Anything else (touch,
+        hybrid tablet, motion-sensitive visitor, no JS) simply never gets the class, so the
+        page keeps the native cursor and full text-selection behaviour.
+      */
+      (() => {
+        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+        const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const ring = document.querySelector(".cursor-ring");
+        const rootEl = document.documentElement;
+        if (!ring) return;
+
+        const HOVER_TARGETS = "a[href], button, summary, [role='button']";
+        const smoothing = 0.22;
+
+        let x = 0;
+        let y = 0;
+        let targetX = 0;
+        let targetY = 0;
+        let placed = false;
+        let active = false;
+        let frame = 0;
+        let enabled = false;
+
+        const isOn = () => enabled;
+        const setActive = (next) => {
+          if (next === active) return;
+          active = next;
+          ring.classList.toggle("is-active", active);
+        };
+
+        const draw = () => {
+          x += (targetX - x) * smoothing;
+          y += (targetY - y) * smoothing;
+          ring.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+          frame =
+            Math.abs(targetX - x) + Math.abs(targetY - y) > 0.4 ? requestAnimationFrame(draw) : 0;
+        };
+
+        const wake = () => {
+          if (!frame) frame = requestAnimationFrame(draw);
+        };
+
+        window.addEventListener(
+          "pointermove",
+          (event) => {
+            if (!isOn() || event.pointerType !== "mouse") return;
+            targetX = event.clientX;
+            targetY = event.clientY;
+            if (!placed) {
+              placed = true;
+              x = targetX;
+              y = targetY;
+            }
+            ring.classList.add("is-visible");
+            const hit = event.target instanceof Element;
+            setActive(hit && Boolean(event.target.closest(HOVER_TARGETS)));
+            wake();
+          },
+          { passive: true }
+        );
+
+        rootEl.addEventListener("mouseleave", () => {
+          ring.classList.remove("is-visible");
+        });
+
+        rootEl.addEventListener("mouseenter", () => {
+          if (placed && isOn()) ring.classList.add("is-visible");
+        });
+
+        const applyGate = () => {
+          enabled = finePointer.matches && !calmMotion.matches;
+          rootEl.classList.toggle("has-cursor-ring", enabled);
+          if (!enabled) {
+            ring.classList.remove("is-visible", "is-active");
+            placed = false;
+            active = false;
+          }
+        };
+
+        finePointer.addEventListener("change", applyGate);
+        calmMotion.addEventListener("change", applyGate);
+        applyGate();
+      })();
     </script>
   </body>
 </html>
