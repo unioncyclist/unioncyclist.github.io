@@ -234,6 +234,7 @@ dd {
 }
 
 .appbar-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -241,6 +242,37 @@ dd {
   height: 64px;
   margin: 0 auto;
   padding: 0 24px;
+}
+
+/* One tint for the whole bar, laid over whichever item the nav-pill module in
+   script.js is marking. It is a single element rather than a :hover background
+   because only one background can travel between the brand and the links; the
+   corners match .nav-link, the item it sits behind most of the time. */
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  border-radius: 5px;
+  background: var(--brand-tint);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform var(--dur-normal) var(--ease-standard),
+    width var(--dur-normal) var(--ease-standard),
+    height var(--dur-normal) var(--ease-standard),
+    opacity var(--dur-fast) linear;
+}
+
+/* Everything that can sit on the highlight paints above it. */
+.brand,
+.nav,
+.appbar-actions {
+  position: relative;
+  z-index: 1;
 }
 
 .brand {
@@ -287,30 +319,28 @@ dd {
   font-size: 0.84375rem;
   font-weight: 500;
   text-decoration: none;
-  transition:
-    color var(--dur-fast) var(--ease-standard),
-    background var(--dur-fast) var(--ease-standard);
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 
+/* Hover steps the label up to --fg-1. The background is the sliding highlight's
+   job now, so the link itself stays transparent and the tint travels with the
+   pointer instead of appearing under it. */
 .nav-link:hover {
   color: var(--fg-1);
+}
+
+/* With the highlight module absent, no tint can travel, so the link supplies
+   its own again rather than leaving a bare colour change. The class is added by
+   the module itself, so a page whose script failed keeps this fallback. */
+html:not(.has-nav-pill) .nav-link:hover {
   background: var(--bg-subtle);
 }
 
+/* The current section keeps the brand colour and is marked by the highlight
+   sitting on it; there is no underline underneath as well. */
 .nav-link[aria-current="location"] {
   color: var(--brand);
   font-weight: 600;
-}
-
-.nav-link[aria-current="location"]::after {
-  position: absolute;
-  right: 12px;
-  bottom: -14px;
-  left: 12px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--brand);
-  content: "";
 }
 
 .appbar-actions {
@@ -1061,6 +1091,13 @@ a.contact-value:hover {
     display: none;
   }
 
+  /* Below 860px the bar keeps the brand and the theme switch only. With the
+     section links gone there is nothing for a tint to travel between, so the
+     bar drops the highlight rather than parking it on the one item left. */
+  .nav-pill {
+    display: none;
+  }
+
   .appbar-inner {
     gap: 12px;
   }
@@ -1172,6 +1209,15 @@ a.contact-value:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  /* The highlight still has to say which item it landed on, and its whole point
+     is a short travel between two neighbouring labels. Reduced motion shortens
+     that travel rather than deleting it: ~90px, once, never looping, is the
+     kind of state change that stays comfortable. Everything else on the page
+     still goes still. */
+  .nav-pill {
+    transition-duration: 120ms !important;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1207,6 +1253,7 @@ a.contact-value:hover {
   .icon-btn,
   .copy-btn,
   .contact-row,
+  .nav-pill,
   .presence-dot {
     border: 1px solid CanvasText;
   }
