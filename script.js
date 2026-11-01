@@ -149,6 +149,12 @@
         }
       });
 
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom && ordered.length) {
+        current = ordered[ordered.length - 1].section;
+      }
+
       setCurrent(current);
     };
 
