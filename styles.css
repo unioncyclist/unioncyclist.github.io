@@ -920,13 +920,6 @@ a.contact-value:hover {
   display: block;
 }
 
-.copy-status {
-  min-height: 18px;
-  margin: 2px 0 4px;
-  color: var(--success);
-  font-size: 0.75rem;
-}
-
 .skill-group + .skill-group {
   margin-top: 18px;
 }
