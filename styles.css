@@ -140,8 +140,13 @@ dd {
 }
 
 ::selection {
-  color: var(--fg-1);
-  background: var(--brand-tint-strong);
+  color: #1f1f1f;
+  background: #efd9a6;
+}
+
+:root[data-theme="dark"] ::selection {
+  color: #ffffff;
+  background: #5c4713;
 }
 
 :focus-visible {
@@ -344,6 +349,44 @@ dd {
 .icon-btn .icon {
   width: 20px;
   height: 20px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-tint-strong);
+  border-radius: 6px;
+  color: var(--brand);
+  background: var(--brand-tint);
+  box-shadow: var(--shadow-2);
+  font-family: inherit;
+}
+
+.theme-toggle:hover {
+  color: var(--brand);
+  background: var(--brand-tint-strong);
+  border-color: var(--brand);
+}
+
+.theme-toggle:active {
+  background: var(--brand-tint-strong);
+}
+
+.theme-toggle .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.theme-toggle-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
 .theme-toggle .icon-sun {
@@ -661,7 +704,7 @@ details[open] .acc-chevron {
 }
 
 .acc-body {
-  padding: 0 18px 20px;
+  padding: 16px 18px 20px;
   animation: acc-in var(--dur-slow) var(--ease-decel);
 }
 
@@ -1035,6 +1078,16 @@ a.contact-value:hover {
 }
 
 @media (max-width: 720px) {
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .theme-toggle-label {
+    display: none;
+  }
+
   .hero {
     padding: 52px 20px 44px;
   }
@@ -1066,7 +1119,7 @@ a.contact-value:hover {
   }
 
   .acc-body {
-    padding: 0 14px 18px;
+    padding: 14px 14px 18px;
   }
 
   .footer-inner {
@@ -1081,10 +1134,14 @@ a.contact-value:hover {
 }
 
 @media (pointer: coarse) {
-  .icon-btn,
+  .icon-btn:not(.theme-toggle),
   .copy-btn {
     width: 44px;
     height: 44px;
+  }
+
+  .theme-toggle {
+    min-height: 44px;
   }
 
   .btn {

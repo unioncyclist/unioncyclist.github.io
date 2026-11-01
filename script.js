@@ -54,6 +54,11 @@
       const label = isDark ? "Switch to light theme" : "Switch to dark theme";
       themeToggle.setAttribute("aria-label", label);
       themeToggle.setAttribute("title", label);
+
+      const visibleLabel = themeToggle.querySelector(".theme-toggle-label");
+      if (visibleLabel) {
+        visibleLabel.textContent = isDark ? "Light" : "Dark";
+      }
     }
 
     if (persist) {
