@@ -989,16 +989,26 @@ a.contact-value:hover {
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  align-items: center;
+  gap: 4px 16px;
   font-size: 0.8125rem;
+}
+
+.footer-nav-label {
+  margin-right: 2px;
+  color: var(--fg-3);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 .footer-nav a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 4px;
-  margin: -2px -4px;
+  padding: 4px 6px;
+  margin: 0;
   border-radius: var(--radius-control);
   color: var(--fg-2);
   text-decoration: none;
@@ -1008,6 +1018,77 @@ a.contact-value:hover {
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.footer-nav .footer-icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0.72;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.footer-nav a:hover .footer-icon {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------- back to top --- */
+
+.to-top {
+  --to-top-base: 24px;
+
+  position: fixed;
+  right: 24px;
+  bottom: max(var(--to-top-base), var(--to-top-lift, 0px));
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--stroke-2);
+  border-radius: 50%;
+  color: var(--fg-2);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-4);
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-normal) var(--ease-standard),
+    transform var(--dur-normal) var(--ease-decel),
+    visibility 0s linear var(--dur-normal),
+    color var(--dur-fast) var(--ease-standard),
+    background var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard);
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.to-top:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+  border-color: var(--brand-tint-strong);
+}
+
+.to-top:active {
+  background: var(--brand-tint-strong);
+  transform: translateY(1px);
+}
+
+.to-top:focus-visible {
+  border-radius: 50%;
+}
+
+.to-top .icon {
+  width: 20px;
+  height: 20px;
 }
 
 /* ----------------------------------------------------------- transitions --- */
@@ -1123,7 +1204,7 @@ a.contact-value:hover {
   }
 
   .layout {
-    padding: 0 20px 56px;
+    padding: 0 20px 72px;
   }
 
   .appbar-inner {
@@ -1154,6 +1235,22 @@ a.contact-value:hover {
 
   .footer-inner {
     padding: 20px;
+    align-items: flex-start;
+  }
+
+  .footer-nav {
+    gap: 2px 12px;
+  }
+
+  .footer-nav-label {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+  }
+
+  .to-top {
+    --to-top-base: calc(16px + env(safe-area-inset-bottom, 0px));
+
+    right: 16px;
   }
 }
 
@@ -1254,6 +1351,7 @@ a.contact-value:hover {
   .copy-btn,
   .contact-row,
   .nav-pill,
+  .to-top,
   .presence-dot {
     border: 1px solid CanvasText;
   }
@@ -1270,7 +1368,8 @@ a.contact-value:hover {
   .mica,
   .hero-actions,
   .copy-btn,
-  .footer-nav {
+  .footer-nav,
+  .to-top {
     display: none !important;
   }
 

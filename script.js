@@ -4,8 +4,8 @@
   Everything here is progressive enhancement:
   the page is complete and readable with this file missing. The module only adds
   the Fluent theme switch, scroll-spy for the app bar, the nav highlight, a
-  scroll reveal, the copy-email affordance and print expansion for the
-  accordions.
+  scroll reveal, the copy-email affordance, the back-to-top button and print
+  expansion for the accordions.
 */
 
 (() => {
@@ -110,6 +110,45 @@
       },
       { passive: true }
     );
+  }
+
+  /* --------------------------------------------------------- back to top --- */
+
+  const toTop = document.getElementById("toTop");
+  const footer = document.querySelector(".footer");
+  const TO_TOP_THRESHOLD = 240;
+  const TO_TOP_FOOTER_GAP = 16;
+
+  if (toTop) {
+    let ticking = false;
+    const syncToTop = () => {
+      const show = window.scrollY > TO_TOP_THRESHOLD;
+      toTop.classList.toggle("is-visible", show);
+
+      if (footer && show) {
+        const lift = window.innerHeight - footer.getBoundingClientRect().top + TO_TOP_FOOTER_GAP;
+        if (lift > 0) {
+          toTop.style.setProperty("--to-top-lift", `${lift}px`);
+        } else {
+          toTop.style.removeProperty("--to-top-lift");
+        }
+      } else {
+        toTop.style.removeProperty("--to-top-lift");
+      }
+
+      ticking = false;
+    };
+
+    const requestSync = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncToTop);
+      }
+    };
+
+    syncToTop();
+    window.addEventListener("scroll", requestSync, { passive: true });
+    window.addEventListener("resize", requestSync);
   }
 
   /* ------------------------------------------------------------ scroll spy --- */
