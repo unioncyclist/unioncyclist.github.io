@@ -819,6 +819,18 @@ details[open] .acc-chevron {
   margin-top: 14px;
 }
 
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+
+.acc-body .link-row .text-link {
+  margin-top: 0;
+}
+
 /* --------------------------------------------------------------- sidebar --- */
 
 .col-side {
