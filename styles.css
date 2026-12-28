@@ -975,6 +975,107 @@ a.contact-value:hover {
   text-transform: uppercase;
 }
 
+.side-card.side-more {
+  overflow: clip;
+  padding: 0;
+}
+
+.side-more-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.side-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+.side-more-summary:hover {
+  background: var(--bg-subtle);
+}
+
+.side-more-summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--radius-card);
+}
+
+.side-more-summary:hover .acc-chevron {
+  background: var(--bg-subtle-hover);
+}
+
+.side-more-title {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.side-more-summary:hover .side-more-title,
+.side-more[open] .side-more-title {
+  color: var(--fg-1);
+}
+
+.side-more-body {
+  padding: 0 12px 12px;
+  animation: acc-in var(--dur-slow) var(--ease-decel);
+}
+
+.more-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.more-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.more-link:hover {
+  color: var(--fg-1);
+  background: var(--bg-subtle);
+}
+
+.more-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.more-link .more-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--fg-3);
+  flex: none;
+  opacity: 0.72;
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.more-link:hover .more-icon {
+  color: var(--fg-2);
+  opacity: 1;
+}
+
 /* ----------------------------------------------------------------- footer --- */
 
 .footer {
@@ -996,51 +1097,6 @@ a.contact-value:hover {
 .footer-copy {
   color: var(--fg-3);
   font-size: 0.8125rem;
-}
-
-.footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  font-size: 0.8125rem;
-}
-
-.footer-nav-label {
-  margin-right: 2px;
-  color: var(--fg-3);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-.footer-nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  margin: 0;
-  border-radius: var(--radius-control);
-  color: var(--fg-2);
-  text-decoration: none;
-}
-
-.footer-nav a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.footer-nav .footer-icon {
-  width: 13px;
-  height: 13px;
-  opacity: 0.72;
-  transition: opacity var(--dur-fast) var(--ease-standard);
-}
-
-.footer-nav a:hover .footer-icon {
-  opacity: 1;
 }
 
 /* ----------------------------------------------------------- back to top --- */
@@ -1177,6 +1233,10 @@ a.contact-value:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
+
+  .side-more {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 860px) {
@@ -1237,6 +1297,10 @@ a.contact-value:hover {
     padding: 18px;
   }
 
+  .side-more-summary {
+    padding: 14px 18px;
+  }
+
   .acc-summary {
     padding: 14px;
   }
@@ -1248,15 +1312,6 @@ a.contact-value:hover {
   .footer-inner {
     padding: 20px;
     align-items: flex-start;
-  }
-
-  .footer-nav {
-    gap: 2px 12px;
-  }
-
-  .footer-nav-label {
-    flex-basis: 100%;
-    margin-bottom: 2px;
   }
 
   .to-top {
@@ -1306,7 +1361,8 @@ a.contact-value:hover {
   }
 
   .js .hero-copy > *,
-  .acc-body {
+  .acc-body,
+  .side-more-body {
     animation: none;
   }
 
@@ -1380,7 +1436,7 @@ a.contact-value:hover {
   .mica,
   .hero-actions,
   .copy-btn,
-  .footer-nav,
+  .side-more,
   .to-top {
     display: none !important;
   }
